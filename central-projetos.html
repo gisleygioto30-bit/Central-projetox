@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Gabriel Giotto — Central de Projetos</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Share+Tech+Mono&family=Crimson+Pro:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #080810;
+    --red: #c0392b;
+    --gold: #d4a017;
+    --cyan: #00e5ff;
+    --white: #f0ece0;
+    --muted: #5a5870;
+    --panel: #0f0f1a;
+    --border: #1e1e30;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Share Tech Mono', monospace;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  /* ── SCANLINES ── */
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events: none;
+  }
+
+  section, header, footer, .projeto { position: relative; z-index: 1; }
+
+  /* ── GLITCH TEXT ── */
+  @keyframes glitch1 {
+    0%,100% { clip-path: inset(0 0 95% 0); transform: translate(-3px,0); }
+    20% { clip-path: inset(30% 0 50% 0); transform: translate(3px,0); }
+    40% { clip-path: inset(60% 0 20% 0); transform: translate(-2px,0); }
+    60% { clip-path: inset(80% 0 5% 0); transform: translate(2px,0); }
+    80% { clip-path: inset(10% 0 70% 0); transform: translate(-1px,0); }
+  }
+  @keyframes glitch2 {
+    0%,100% { clip-path: inset(85% 0 0 0); transform: translate(3px,0); color: var(--cyan); }
+    20% { clip-path: inset(10% 0 60% 0); transform: translate(-3px,0); }
+    40% { clip-path: inset(50% 0 30% 0); transform: translate(2px,0); color: var(--red); }
+    80% { clip-path: inset(70% 0 10% 0); transform: translate(-2px,0); }
+  }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes flicker { 0%,100%{opacity:1} 92%{opacity:1} 93%{opacity:0.4} 94%{opacity:1} 96%{opacity:0.7} 97%{opacity:1} }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 0%,100%{opacity:0.5;transform:scale(1)} 50%{opacity:1;transform:scale(1.05)} }
+  @keyframes slide { from{transform:translateX(-100%)} to{transform:translateX(100vw)} }
+  @keyframes borderAnim {
+    0%{border-color:var(--border)} 33%{border-color:var(--gold)44} 66%{border-color:var(--cyan)33} 100%{border-color:var(--border)}
+  }
+
+  .glitch-wrap { position: relative; display: inline-block; }
+  .glitch-wrap::before, .glitch-wrap::after {
+    content: attr(data-text);
+    position: absolute; inset: 0;
+    font: inherit; color: inherit;
+  }
+  .glitch-wrap::before { animation: glitch1 4s infinite; color: var(--red); }
+  .glitch-wrap::after  { animation: glitch2 4s infinite 0.1s; }
+
+  /* ── TICKER ── */
+  .ticker {
+    background: var(--red);
+    padding: 8px 0;
+    overflow: hidden;
+    white-space: nowrap;
+    border-top: 1px solid #ff000033;
+    border-bottom: 1px solid #ff000033;
+  }
+  .ticker-inner {
+    display: inline-block;
+    animation: slide 28s linear infinite;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 4px;
+    color: #fff;
+  }
+
+  /* ── HEADER ── */
+  header {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 60px 24px;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 60%, #c0392b0a 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 20% 20%, #00e5ff08 0%, transparent 60%),
+      radial-gradient(ellipse 30% 40% at 80% 80%, #d4a01708 0%, transparent 60%);
+    text-align: center;
+  }
+
+  .tag-line {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: var(--cyan);
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s ease both;
+    animation: flicker 6s infinite;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 16vw, 160px);
+    line-height: 0.85;
+    letter-spacing: 2px;
+    animation: fadeUp 0.7s ease 0.1s both;
+    color: var(--white);
+  }
+  h1 span { color: var(--red); }
+
+  .subtitle {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: clamp(16px, 3vw, 22px);
+    color: var(--muted);
+    margin-top: 20px;
+    animation: fadeUp 0.8s ease 0.2s both;
+    max-width: 480px;
+  }
+
+  .hero-badge {
+    margin-top: 48px;
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 0.9s ease 0.3s both;
+  }
+  .badge {
+    padding: 8px 20px;
+    border: 1px solid var(--border);
+    font-size: 11px; letter-spacing: 3px;
+    color: var(--muted);
+    background: var(--panel);
+    transition: all 0.3s;
+  }
+  .badge:hover { border-color: var(--gold); color: var(--gold); }
+
+  .scroll-hint {
+    position: absolute; bottom: 32px;
+    font-size: 11px; letter-spacing: 3px; color: var(--muted);
+    animation: pulse 2s ease infinite;
+  }
+
+  /* ── SEÇÕES ── */
+  .section-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 8vw, 72px);
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+  }
+  .section-sub {
+    color: var(--muted); font-size: 12px; letter-spacing: 3px;
+    margin-bottom: 48px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* ── PROJETOS ── */
+  #projetos {
+    padding: 100px 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .projetos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2px;
+  }
+
+  .projeto {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    animation: borderAnim 6s ease infinite;
+    cursor: default;
+  }
+
+  .projeto::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 3px; height: 0;
+    background: var(--accent-color, var(--gold));
+    transition: height 0.4s ease;
+  }
+  .projeto:hover::before { height: 100%; }
+  .projeto:hover { transform: translateY(-4px); border-color: var(--accent-color, var(--gold))55; }
+
+  .projeto-icon {
+    font-size: 36px; margin-bottom: 16px;
+    display: block;
+    filter: drop-shadow(0 0 12px var(--accent-color, var(--gold))66);
+  }
+  .projeto-tag {
+    font-size: 10px; letter-spacing: 3px;
+    color: var(--accent-color, var(--gold));
+    margin-bottom: 12px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+  .projeto h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px; letter-spacing: 2px;
+    color: var(--white); margin-bottom: 12px;
+  }
+  .projeto p {
+    font-family: 'Crimson Pro', serif;
+    font-size: 15px; line-height: 1.6;
+    color: #8a8798;
+  }
+  .projeto-status {
+    margin-top: 20px;
+    display: inline-block;
+    padding: 4px 12px;
+    border: 1px solid currentColor;
+    font-size: 10px; letter-spacing: 2px;
+    color: var(--accent-color, var(--gold));
+  }
+
+  /* ── DESTAQUE PARCERIA ── */
+  #parceria {
+    padding: 80px 24px;
+    background: linear-gradient(180deg, transparent, #0d0d1a 30%, #0d0d1a 70%, transparent);
+    text-align: center;
+  }
+  .parceria-inner {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .parceria-inner .section-label { color: var(--gold); }
+
+  .parceria-texto {
+    font-family: 'Crimson Pro', serif;
+    font-size: clamp(17px, 2.5vw, 21px);
+    line-height: 1.8;
+    color: #9a97b0;
+    margin-bottom: 40px;
+  }
+  .parceria-texto strong { color: var(--white); }
+
+  .cta-btn {
+    display: inline-block;
+    padding: 16px 48px;
+    border: 1px solid var(--red);
+    color: var(--red);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; letter-spacing: 4px;
+    text-decoration: none;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--red);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    z-index: -1;
+  }
+  .cta-btn:hover { color: #fff; }
+  .cta-btn:hover::before { transform: translateX(0); }
+
+  /* ── FORMULÁRIO ── */
+  #contato {
+    padding: 100px 24px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .form-row { margin-bottom: 20px; }
+  .form-row label {
+    display: block;
+    font-size: 10px; letter-spacing: 3px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .form-row input,
+  .form-row select,
+  .form-row textarea {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--white);
+    padding: 12px 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.25s;
+    appearance: none;
+  }
+  .form-row input:focus,
+  .form-row select:focus,
+  .form-row textarea:focus { border-color: var(--cyan); }
+  .form-row textarea { height: 140px; resize: vertical; }
+  .form-row select { cursor: pointer; }
+  .form-row select option { background: #0f0f1a; }
+
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px; letter-spacing: 5px;
+    cursor: crosshair;
+    transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .submit-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--gold);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+    z-index: -1;
+  }
+  .submit-btn:hover { color: #080810; }
+  .submit-btn:hover::before { transform: translateX(0); }
+
+  .form-success {
+    display: none;
+    text-align: center;
+    padding: 48px 24px;
+    border: 1px solid var(--gold);
+    background: #0a0a00;
+  }
+  .form-success .big { font-family: 'Bebas Neue', sans-serif; font-size: 48px; color: var(--gold); }
+  .form-success p { color: var(--muted); font-size: 13px; margin-top: 12px; letter-spacing: 1px; }
+
+  /* ── EMAIL DISPLAY ── */
+  .email-display {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .email-display a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: clamp(13px, 2.5vw, 18px);
+    color: var(--cyan);
+    text-decoration: none;
+    border-bottom: 1px solid var(--cyan)44;
+    padding-bottom: 2px;
+    transition: border-color 0.2s;
+    word-break: break-all;
+  }
+  .email-display a:hover { border-color: var(--cyan); }
+  .email-display .label { font-size: 10px; letter-spacing: 4px; color: var(--muted); margin-bottom: 8px; }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0 24px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 48px 24px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+  }
+  footer .logo { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--muted); letter-spacing: 4px; }
+  footer p { color: var(--muted); font-size: 11px; margin-top: 12px; letter-spacing: 2px; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 600px) {
+    .projetos-grid { grid-template-columns: 1fr; }
+    #projetos, #contato { padding: 60px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker">
+  <span class="ticker-inner">
+    ★ UNIVERSO LITERÁRIO ÁGUIA &nbsp;&nbsp;✦&nbsp;&nbsp; NARRADOR DO CAOS &nbsp;&nbsp;✦&nbsp;&nbsp; AGENTE FEDERAL &nbsp;&nbsp;✦&nbsp;&nbsp; SÉRIES ORIGINAIS &nbsp;&nbsp;✦&nbsp;&nbsp; PRODUÇÕES CRIATIVAS &nbsp;&nbsp;✦&nbsp;&nbsp; OPEN FOR COLLAB &nbsp;&nbsp;✦&nbsp;&nbsp; CORREIOGUARDIOES@GMAIL.COM &nbsp;&nbsp;★ UNIVERSO LITERÁRIO ÁGUIA &nbsp;&nbsp;✦&nbsp;&nbsp; NARRADOR DO CAOS &nbsp;&nbsp;✦&nbsp;&nbsp; AGENTE FEDERAL &nbsp;&nbsp;✦&nbsp;&nbsp; SÉRIES ORIGINAIS &nbsp;&nbsp;✦&nbsp;&nbsp;
+  </span>
+</div>
+
+<!-- HEADER -->
+<header>
+  <p class="tag-line">▸ CENTRAL DE PROJETOS CRIATIVOS ◂</p>
+
+  <h1>
+    <span class="glitch-wrap" data-text="GABRIEL">GABRIEL</span><br>
+    <span>GIOTTO</span>
+  </h1>
+
+  <p class="subtitle">
+    Escritor, criador de universos e produtor independente.<br>
+    Aqui nascem histórias, séries e mundos inteiros.
+  </p>
+
+  <div class="hero-badge">
+    <span class="badge">✍ ESCRITOR</span>
+    <span class="badge">🎬 PRODUTOR</span>
+    <span class="badge">📺 YOUTUBER</span>
+    <span class="badge">🎵 MÚSICO</span>
+  </div>
+
+  <span class="scroll-hint">↓ VER PROJETOS ↓</span>
+</header>
+
+<div class="ticker" style="background:#0a0a16; border-color: #00e5ff11;">
+  <span class="ticker-inner" style="color: var(--cyan); animation-duration: 35s; animation-direction: reverse;">
+    HANRY JONES &nbsp;·&nbsp; ÁGUIA DE FERRO &nbsp;·&nbsp; CAINE &nbsp;·&nbsp; FANOS &nbsp;·&nbsp; ALARIK &nbsp;·&nbsp; COLOSSO VERDE &nbsp;·&nbsp; TEIA NEGRA &nbsp;·&nbsp; CAPITÃO BRASÍLIA &nbsp;·&nbsp; VIGIA DE CRISTAL &nbsp;·&nbsp; FEITICEIRO DO AMANHECER &nbsp;·&nbsp; GUARDIÕES DA TERRA &nbsp;·&nbsp;
+  </span>
+</div>
+
+<!-- PROJETOS -->
+<section id="projetos">
+  <div class="section-label" style="color:var(--white)">PROJETOS</div>
+  <p class="section-sub">// O QUE ESTÁ SENDO CRIADO AGORA</p>
+
+  <div class="projetos-grid">
+
+    <div class="projeto" style="--accent-color: #d4a017;">
+      <span class="projeto-icon">⚡</span>
+      <p class="projeto-tag">UNIVERSO LITERÁRIO</p>
+      <h3>UNIVERSO LITERÁRIO ÁGUIA</h3>
+      <p>Um universo de super-heróis brasileiro com 7 guardiões, histórias épicas e um vilão cósmico chamado Fanos. Livros, HQ interativa e muito mais — tudo conectado.</p>
+      <span class="projeto-status">● EM PRODUÇÃO</span>
+    </div>
+
+    <div class="projeto" style="--accent-color: #c0392b;">
+      <span class="projeto-icon">🎬</span>
+      <p class="projeto-tag">SÉRIE DE COMÉDIA</p>
+      <h3>AGENTE FEDERAL</h3>
+      <p>Uma série de comédia de ação sobre um roubo de diamante e um agente completamente fora do padrão. Roteiro, bíblia e pitch deck prontos — buscando produtoras.</p>
+      <span class="projeto-status">● BUSCANDO PARCEIROS</span>
+    </div>
+
+    <div class="projeto" style="--accent-color: #00e5ff;">
+      <span class="projeto-icon">📺</span>
+      <p class="projeto-tag">YOUTUBE · CREEPYPASTA</p>
+      <h3>NARRADOR DO CAOS</h3>
+      <p>Canal de narração de creepypastas e histórias de terror. Uma voz no escuro, histórias que não te deixam dormir. Produção independente com estética própria.</p>
+      <span class="projeto-status">● ATIVO</span>
+    </div>
+
+    <div class="projeto" style="--accent-color: #9b59b6;">
+      <span class="projeto-icon">🎮</span>
+      <p class="projeto-tag">YOUTUBE · GAMES</p>
+      <h3>CANAL DE GAMING</h3>
+      <p>Gameplay, análises e conteúdo gamer com uma pegada única. Universo próprio de entretenimento conectado aos outros projetos criativos.</p>
+      <span class="projeto-status">● ATIVO</span>
+    </div>
+
+    <div class="projeto" style="--accent-color: #e74c3c; grid-column: span 1;">
+      <span class="projeto-icon">🎵</span>
+      <p class="projeto-tag">MÚSICA · NERDCORE</p>
+      <h3>TRILHAS & MÚSICAS</h3>
+      <p>Músicas originais no estilo nerdcore, electro swing e rap — produzidas para expandir os universos criativos. De aberturas de série a canções do Universo Águia.</p>
+      <span class="projeto-status">● EM DESENVOLVIMENTO</span>
+    </div>
+
+    <div class="projeto" style="--accent-color: #3498db;">
+      <span class="projeto-icon">🦅</span>
+      <p class="projeto-tag">ANIMAÇÃO 2D · SÉRIE</p>
+      <h3>GUARDIÕES DA TERRA</h3>
+      <p>Uma série de ação e ficção científica sobre como heróis nascem — sozinhos, em conflito com o mundo e consigo mesmos. Temporada 1 fechada em 5 episódios, cada um focado na origem de um guardião diferente.</p>
+      <span class="projeto-status">● BUSCANDO PARCEIROS</span>
+    </div>
+
+    <div class="projeto" style="--accent-color: #2ecc71; border-style: dashed;">
+      <span class="projeto-icon">＋</span>
+      <p class="projeto-tag">SÉRIE / PROJETO</p>
+      <h3>PRÓXIMO PROJETO</h3>
+      <p>Sempre tem algo novo surgindo. Se você tem uma ideia, uma série, um projeto que quer desenvolver — essa pode ser a nossa colaboração.</p>
+      <span class="projeto-status">● ABERTO A PROPOSTAS</span>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PARCERIA CTA -->
+<section id="parceria">
+  <div class="parceria-inner">
+    <div class="section-label">BORA CRIAR?</div>
+    <p class="section-sub">// COLABORAÇÕES ABERTAS</p>
+    <p class="parceria-texto">
+      Se você é <strong>produtor, diretor, roteirista, dublador, músico ou simplesmente tem uma ideia insana</strong> — a minha central está aberta.<br><br>
+      Trabalho com séries, histórias originais, universos expandidos e projetos que não cabem em caixinhas. Se você quer fazer algo que ainda não existe, <strong>me manda uma mensagem</strong>.
+    </p>
+    <a href="#contato" class="cta-btn">ENTRAR EM CONTATO</a>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTATO -->
+<section id="contato">
+  <div class="section-label">CONTATO</div>
+  <p class="section-sub">// MANDA UMA MENSAGEM</p>
+
+  <div class="email-display">
+    <p class="label">EMAIL DIRETO</p>
+    <a href="mailto:correioguardioes@gmail.com">correioguardioes@gmail.com</a>
+  </div>
+
+  <div id="form-box">
+    <div class="form-row">
+      <label>SEU NOME</label>
+      <input type="text" id="nome" placeholder="Como você se chama?" />
+    </div>
+    <div class="form-row">
+      <label>SEU EMAIL</label>
+      <input type="email" id="email" placeholder="Para onde te respondo?" />
+    </div>
+    <div class="form-row">
+      <label>TIPO DE PROJETO</label>
+      <select id="tipo">
+        <option value="">— Selecione —</option>
+        <option>Parceria em série / roteiro</option>
+        <option>Colaboração no Universo Literário Águia</option>
+        <option>Dublagem / narração</option>
+        <option>Produção musical</option>
+        <option>Produção audiovisual</option>
+        <option>Outro projeto criativo</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>SUA MENSAGEM</label>
+      <textarea id="mensagem" placeholder="Me conta a ideia, o projeto, o que você quer criar..."></textarea>
+    </div>
+    <div id="form-erro" style="color:#c0392b;font-size:12px;letter-spacing:1px;margin-bottom:16px;display:none;"></div>
+    <button class="submit-btn" onclick="enviarForm()">ENVIAR MENSAGEM →</button>
+  </div>
+
+  <div class="form-success" id="form-success">
+    <div class="big">✓</div>
+    <p>MENSAGEM ENVIADA!</p>
+    <p style="margin-top:8px;">Responderei pelo email: <span style="color:var(--cyan)">correioguardioes@gmail.com</span></p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">GABRIEL GIOTTO</div>
+  <p>UNIVERSO LITERÁRIO ÁGUIA · NARRADOR DO CAOS · PRODUÇÕES INDEPENDENTES</p>
+  <p style="margin-top:8px; font-size:10px;">correioguardioes@gmail.com</p>
+</footer>
+
+<script>
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // Formulário — abre o email client com as infos preenchidas
+  function enviarForm() {
+    const nome = document.getElementById('nome').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const tipo = document.getElementById('tipo').value;
+    const mensagem = document.getElementById('mensagem').value.trim();
+    const erro = document.getElementById('form-erro');
+
+    erro.style.display = 'none';
+
+    if (!nome) { erro.textContent = '✗ Preencha seu nome.'; erro.style.display = 'block'; return; }
+    if (!email || !email.includes('@')) { erro.textContent = '✗ Informe um email válido.'; erro.style.display = 'block'; return; }
+    if (!tipo) { erro.textContent = '✗ Selecione o tipo de projeto.'; erro.style.display = 'block'; return; }
+    if (!mensagem) { erro.textContent = '✗ Escreva sua mensagem.'; erro.style.display = 'block'; return; }
+
+    const assunto = encodeURIComponent(`[Colaboração] ${tipo} — ${nome}`);
+    const corpo = encodeURIComponent(
+      `Olá Gabriel!\n\nMeu nome é ${nome} e meu email é ${email}.\n\nTipo de projeto: ${tipo}\n\nMensagem:\n${mensagem}\n\n---\nEnviado pela Central de Projetos`
+    );
+
+    window.location.href = `mailto:correioguardioes@gmail.com?subject=${assunto}&body=${corpo}`;
+
+    setTimeout(() => {
+      document.getElementById('form-box').style.display = 'none';
+      document.getElementById('form-success').style.display = 'block';
+    }, 800);
+  }
+
+  // Animação de entrada dos projetos
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.projeto').forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = `opacity 0.5s ease ${i * 0.08}s, transform 0.5s ease ${i * 0.08}s, border-color 0.3s`;
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
